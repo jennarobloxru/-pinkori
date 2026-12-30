@@ -90,6 +90,29 @@ function Disable-PinkoriBlock {
     return "Блокировка снята. Остальные записи hosts сохранены."
 }
 
+function Test-PinkoriBlock {
+    $results = New-Object System.Collections.Generic.List[string]
+    $blocked = 0
+    foreach ($domain in $domains) {
+        try {
+            $addresses = @([System.Net.Dns]::GetHostAddresses($domain) | ForEach-Object { $_.IPAddressToString })
+            $safe = ($addresses.Count -gt 0) -and (@($addresses | Where-Object { $_ -notin @("0.0.0.0", "::") }).Count -eq 0)
+            if ($safe) {
+                $blocked++
+                $results.Add("[OK] $domain -> $($addresses -join ', ')")
+            } else {
+                $shown = if ($addresses.Count -gt 0) { $addresses -join ', ' } else { "нет ответа DNS" }
+                $results.Add("[НЕ ЗАБЛОКИРОВАН] $domain -> $shown")
+            }
+        } catch {
+            $results.Add("[ОШИБКА] $domain -> $($_.Exception.Message)")
+        }
+    }
+    $results.Add("")
+    $results.Add("Итог: $blocked из $($domains.Count) доменов возвращают локальный адрес блокировки.")
+    return ($results -join [Environment]::NewLine)
+}
+
 $form = New-Object System.Windows.Forms.Form
 $form.Text = "Pinkori Shield"
 $form.Size = New-Object System.Drawing.Size(610, 500)
@@ -129,9 +152,15 @@ $disable.Location = New-Object System.Drawing.Point(292, 140)
 $disable.Size = New-Object System.Drawing.Size(250, 42)
 $form.Controls.Add($disable)
 
+$check = New-Object System.Windows.Forms.Button
+$check.Text = "Проверить блокировку"
+$check.Location = New-Object System.Drawing.Point(22, 195)
+$check.Size = New-Object System.Drawing.Size(520, 38)
+$form.Controls.Add($check)
+
 $listLabel = New-Object System.Windows.Forms.Label
 $listLabel.Text = "Домены, добавляемые в локальный блок:"
-$listLabel.Location = New-Object System.Drawing.Point(22, 198)
+$listLabel.Location = New-Object System.Drawing.Point(22, 245)
 $listLabel.Size = New-Object System.Drawing.Size(550, 22)
 $form.Controls.Add($listLabel)
 
@@ -139,8 +168,8 @@ $list = New-Object System.Windows.Forms.TextBox
 $list.Multiline = $true
 $list.ReadOnly = $true
 $list.ScrollBars = "Vertical"
-$list.Location = New-Object System.Drawing.Point(22, 224)
-$list.Size = New-Object System.Drawing.Size(550, 145)
+$list.Location = New-Object System.Drawing.Point(22, 270)
+$list.Size = New-Object System.Drawing.Size(550, 105)
 $list.Font = New-Object System.Drawing.Font("Consolas", 9)
 $list.Text = $domains -join [Environment]::NewLine
 $form.Controls.Add($list)
@@ -149,8 +178,8 @@ $log = New-Object System.Windows.Forms.TextBox
 $log.Multiline = $true
 $log.ReadOnly = $true
 $log.ScrollBars = "Vertical"
-$log.Location = New-Object System.Drawing.Point(22, 380)
-$log.Size = New-Object System.Drawing.Size(550, 55)
+$log.Location = New-Object System.Drawing.Point(22, 385)
+$log.Size = New-Object System.Drawing.Size(550, 65)
 $form.Controls.Add($log)
 
 function Refresh-Status {
@@ -174,6 +203,10 @@ $enable.Add_Click({
 })
 $disable.Add_Click({
     try { $log.Text = Disable-PinkoriBlock; Refresh-Status }
+    catch { [System.Windows.Forms.MessageBox]::Show($_.Exception.Message, "Pinkori Shield", "OK", "Error") | Out-Null }
+})
+$check.Add_Click({
+    try { $log.Text = Test-PinkoriBlock }
     catch { [System.Windows.Forms.MessageBox]::Show($_.Exception.Message, "Pinkori Shield", "OK", "Error") | Out-Null }
 })
 Refresh-Status
