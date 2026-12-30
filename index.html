@@ -45,13 +45,13 @@ const $ = id => document.getElementById(id);
 let domains = loadDomains();
 let sortAscending = false;
 let lastRemoved = null;
-function normalize(value){return String(value||"").trim().toLowerCase().replace(/^https?:\\/\\//,"").replace(/\\/$/,"");}
+function normalize(value){return String(value||"").trim().toLowerCase().replace(/^https?:\/\//,"").replace(/\/$/,"");}
 function isValidDomain(value){
  if(!value || value.length>253 || value.includes("..")) return false;
  const labels=value.split(".");
  return labels.length>=2 && labels.every(label=>label.length>=1 && label.length<=63 && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)) && /^[a-z]{2,63}$/.test(labels[labels.length-1]);
 }
-function cleanLines(text){return String(text).split(/\\r?\\n/).map(x=>x.trim()).filter(x=>x && !x.startsWith("#")).map(normalize);}
+function cleanLines(text){return String(text).split(/\r?\n/).map(x=>x.trim()).filter(x=>x && !x.startsWith("#")).map(normalize);}
 function loadDomains(){
  try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))return [...new Set(parsed.map(normalize).filter(isValidDomain))];}}catch(e){}
  return [...DEFAULT_DOMAINS];
@@ -94,11 +94,11 @@ $("file").addEventListener("change",async event=>{
  catch(error){notify("Не удалось прочитать файл: "+error.message);}finally{event.target.value="";}
 });
 $("export").addEventListener("click",()=>{
- const blob=new Blob([domains.join("\\n")+(domains.length?"\\n":"")],{type:"text/plain;charset=utf-8"});
+ const blob=new Blob([domains.join("\n")+(domains.length?"\n":"")],{type:"text/plain;charset=utf-8"});
  const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="domains.txt";document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);notify("Файл domains.txt подготовлен.");
 });
 $("copy").addEventListener("click",async()=>{
- try{await navigator.clipboard.writeText(domains.join("\\n"));notify("Список скопирован.");}
+ try{await navigator.clipboard.writeText(domains.join("\n"));notify("Список скопирован.");}
  catch(error){notify("Копирование недоступно в этом контексте. Используй скачивание TXT.");}
 });
 document.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="z"&&lastRemoved){if(!domains.includes(lastRemoved))domains.push(lastRemoved);notify("Восстановлен "+lastRemoved+".");lastRemoved=null;save();render();}});
