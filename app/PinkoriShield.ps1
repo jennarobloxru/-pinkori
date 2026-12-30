@@ -1,4 +1,4 @@
-Set-StrictMode -Version Latest
+﻿Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 $modulePath = Join-Path $PSScriptRoot "PinkoriShield.Core.psm1"
 $root = Split-Path -Parent $PSScriptRoot
