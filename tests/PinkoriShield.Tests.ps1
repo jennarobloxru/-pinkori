@@ -1,4 +1,4 @@
-BeforeAll {
+﻿BeforeAll {
  $module=Join-Path $PSScriptRoot "..\app\PinkoriShield.Core.psm1"
  Import-Module $module -Force
  $script:testRoot=Join-Path ([IO.Path]::GetTempPath()) ("PinkoriShieldTests-"+[guid]::NewGuid().ToString("N"))
