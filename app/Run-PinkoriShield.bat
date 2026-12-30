@@ -1,4 +1,11 @@
 @echo off
 setlocal
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0PinkoriShield.ps1"
-if errorlevel 1 pause
+cd /d "%~dp0"
+powershell.exe -NoLogo -NoProfile -STA -ExecutionPolicy Bypass -File "%~dp0PinkoriShield.ps1"
+set "EXIT_CODE=%ERRORLEVEL%"
+if not "%EXIT_CODE%"=="0" (
+  echo.
+  echo Pinkori Shield завершился с ошибкой. Код: %EXIT_CODE%
+  pause
+)
+exit /b %EXIT_CODE%
