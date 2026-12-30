@@ -1,4 +1,4 @@
-Set-StrictMode -Version Latest
+﻿Set-StrictMode -Version Latest
 $script:PinkoriStartMarker = "# >>> PINKORI SHIELD MANAGED BLOCK >>>"
 $script:PinkoriEndMarker = "# <<< PINKORI SHIELD MANAGED BLOCK <<<"
 
