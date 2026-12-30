@@ -3,44 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pinkori Shield — панель защиты</title>
+<meta name="color-scheme" content="dark">
+<title>Pinkori Shield — панель управления</title>
 <style>
-:root{color-scheme:dark;font-family:Segoe UI,Arial,sans-serif;background:#10131b;color:#eef2ff}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 0,#26345a 0,transparent 38%),#10131b}
-main{max-width:900px;margin:40px auto;padding:24px}.panel{background:#191f2d;border:1px solid #303b52;border-radius:18px;padding:26px;box-shadow:0 18px 50px #0005}
-h1{margin:0 0 8px;font-size:30px}.muted{color:#aebbd2;line-height:1.55}.status{display:inline-block;margin:16px 0;padding:8px 12px;border-radius:9px;background:#28344a;color:#dce8ff;font-weight:600}
-.actions{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 24px}a{color:#fff;text-decoration:none;background:#3859a8;padding:12px 16px;border-radius:10px;font-weight:600}a.secondary{background:#30394b}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:9px}.domain{padding:10px 12px;border:1px solid #30394b;border-radius:9px;background:#141a26;font:13px Consolas,monospace;overflow-wrap:anywhere}
-.note{margin-top:22px;padding:14px;border-left:3px solid #e0a84b;background:#29251d;border-radius:7px;color:#f3dfb8;font-size:14px;line-height:1.5}
-footer{margin-top:18px;color:#8795ad;font-size:12px}
+:root{font-family:Segoe UI,Arial,sans-serif;color:#edf2ff;background:#101522;color-scheme:dark;--panel:#1a2334;--line:#34425b;--muted:#a9b8d1;--accent:#6289ed}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 12% 0,#263b68 0,transparent 34%),#101522}main{max-width:1050px;margin:32px auto;padding:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 18px 55px #0005}h1{margin:0 0 8px;font-size:clamp(25px,4vw,34px)}h2{font-size:19px;margin:22px 0 12px}.muted,.hint{color:var(--muted);line-height:1.55}.status{display:inline-block;margin:12px 0;padding:8px 12px;border-radius:9px;background:#253753;color:#dce8ff;font-weight:650}.toolbar,.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.btn{border:1px solid #50678e;background:#385da8;color:white;border-radius:10px;padding:10px 14px;font-weight:650;cursor:pointer}.btn.secondary{background:#2b3549;border-color:#46536a}.btn.danger{background:#713c49;border-color:#9c5967}.btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #a8c2ff;outline-offset:2px}.btn:disabled{opacity:.45;cursor:not-allowed}.field{display:grid;gap:7px;margin:12px 0}.field input,.field textarea{width:100%;background:#111a29;color:#f3f6ff;border:1px solid var(--line);border-radius:9px;padding:11px;font:inherit}.field textarea{min-height:82px;resize:vertical}.stats{display:flex;gap:10px;flex-wrap:wrap}.stat{padding:10px 13px;background:#121b2b;border:1px solid var(--line);border-radius:10px;min-width:125px}.stat strong{display:block;font-size:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:9px}.domain{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#131c2b;font:13px Consolas,monospace;overflow-wrap:anywhere}.domain button{border:0;background:transparent;color:#ffb4bd;cursor:pointer;font-size:18px}.message{min-height:24px;margin:12px 0;color:#b9d4ff}.warning{margin-top:20px;padding:14px;border-left:3px solid #e0a84b;background:#29251d;border-radius:7px;color:#f3dfb8;line-height:1.5}.small{font-size:12px;color:var(--muted)}.hidden{display:none!important}footer{margin-top:20px;color:#8292ad;font-size:12px}@media(max-width:600px){main{margin:8px auto;padding:8px}.panel{padding:16px}.btn{flex:1 1 145px}}
 </style>
 </head>
-<body><main><section class="panel">
-<h1>Pinkori Shield</h1>
-<p class="muted">Панель управления локальной защитой Windows. Здесь собран список доменов; само применение блокировки выполняет приложение PowerShell с правами администратора.</p>
-<div class="status">Режим: управление локальной блокировкой</div>
-<div class="actions">
-<a href="app/Run-PinkoriShield.bat">Скачать запускатель Windows (.bat)</a>
-<a class="secondary" href="app/">Открыть приложение</a>
-<a class="secondary" href="docs/README.md">Инструкция</a>
+<body>
+<main><section class="panel" aria-labelledby="page-title">
+<h1 id="page-title">Pinkori Shield</h1>
+<p class="muted">Панель списка доменов для локального блокировщика Windows. Редактируй список здесь, а системное применение выполняй через приложение PowerShell.</p>
+<div class="status" id="status" role="status" aria-live="polite">Режим: редактор списка · системная блокировка не включена этой страницей</div>
+<div class="stats" aria-label="Статистика списка">
+<div class="stat"><strong id="total">0</strong><span>доменов всего</span></div>
+<div class="stat"><strong id="valid">0</strong><span>корректных</span></div>
+<div class="stat"><strong id="invalid">0</strong><span>ошибок</span></div>
 </div>
-<h2>Домены в списке блокировки</h2>
-<div class="grid" id="domains">
-<div class="domain">pinkoristudio.vercel.app</div>
-<div class="domain">pinkori-game.vercel.app</div>
-<div class="domain">pinkori-cdn.vercel.app</div>
-<div class="domain">pinkori-open-game-detals.vercel.app</div>
-<div class="domain">pinkori-id.vercel.app</div>
-<div class="domain">pinkori-friend.vercel.app</div>
-<div class="domain">pinkori-text-chat.vercel.app</div>
-<div class="domain">pinkori-friends.vercel.app</div>
-<div class="domain">pinkori-messanges.vercel.app</div>
-<div class="domain">pinkori-voice-chat.vercel.app</div>
-<div class="domain">quick-sign-in.vercel.app</div>
-<div class="domain">pinkori-profile.vercel.app</div>
-<div class="domain">pinkori-avatar.vercel.app</div>
-<div class="domain">pinkori-pibux.vercel.app</div>
-</div>
-<div class="note"><strong>Важно:</strong> открытие этой HTML-страницы само по себе не меняет настройки сети и не блокирует сайты. Чтобы включить или снять блокировку, скачай репозиторий, запусти app/Run-PinkoriShield.bat и подтверди запрос Windows. Блокировка действует только на этом компьютере и может обходиться VPN, прокси или DNS-over-HTTPS.</div>
-<footer>Pinkori Shield · Локальная блокировка через Windows hosts · Не отправляет запросы на удалённые сайты.</footer>
-</section></main></body></html>
+<h2>Управление списком</h2>
+<div class="field"><label for="new-domain">Добавить домен</label><input id="new-domain" type="text" inputmode="url" autocomplete="off" placeholder="example.com" maxlength="253"></div>
+<div class="toolbar"><button class="btn" id="add">Добавить домен</button><button class="btn secondary" id="import">Импортировать TXT</button><input class="hidden" id="file" type="file" accept=".txt,text/plain"><button class="btn secondary" id="export">Скачать domains.txt</button><button class="btn secondary" id="copy">Копировать список</button></div>
+<div class="field"><label for="search">Поиск по доменам</label><input id="search" type="search" placeholder="Начни вводить имя домена…"></div>
+<div class="toolbar"><button class="btn secondary" id="sort">Сортировать А—Я</button><button class="btn secondary" id="restore">Вернуть исходный список</button><button class="btn danger" id="clear">Очистить список</button></div>
+<p class="message" id="message" role="status" aria-live="polite"></p>
+<h2>Домены</h2><div class="grid" id="domains" aria-live="polite"></div>
+<div class="warning"><strong>Важно:</strong> браузерная страница не может изменять Windows hosts и не блокирует сайты на уровне системы. Скачай обновлённый <code>domains.txt</code>, помести его в папку <code>config</code> проекта и запусти <code>app/Run-PinkoriShield.bat</code> от имени администратора. Блокировка относится только к этому компьютеру и не отключает удалённые серверы.</div>
+<div class="actions"><a class="btn" href="app/Run-PinkoriShield.bat">Запускатель Windows</a><a class="btn secondary" href="docs/README.md">Инструкция</a><a class="btn secondary" href="https://github.com/jennarobloxru/-pinkori">Репозиторий</a></div>
+<footer>Pinkori Shield · Не отправляет список доменов на сторонние серверы · Настройки редактора хранятся локально в браузере.</footer>
+</section></main>
+<script>
+"use strict";
+const DEFAULT_DOMAINS = [
+"pinkoristudio.vercel.app","pinkori-game.vercel.app","pinkori-cdn.vercel.app",
+"pinkori-open-game-detals.vercel.app","pinkori-id.vercel.app","pinkori-friend.vercel.app",
+"pinkori-text-chat.vercel.app","pinkori-friends.vercel.app","pinkori-messanges.vercel.app",
+"pinkori-voice-chat.vercel.app","quick-sign-in.vercel.app","pinkori-profile.vercel.app",
+"pinkori-avatar.vercel.app","pinkori-pibux.vercel.app"
+];
+const STORAGE_KEY = "pinkori-shield-domains-v1";
+const $ = id => document.getElementById(id);
+let domains = loadDomains();
+let sortAscending = false;
+let lastRemoved = null;
+function normalize(value){return String(value||"").trim().toLowerCase().replace(/^https?:\\/\\//,"").replace(/\\/$/,"");}
+function isValidDomain(value){
+ if(!value || value.length>253 || value.includes("..")) return false;
+ const labels=value.split(".");
+ return labels.length>=2 && labels.every(label=>label.length>=1 && label.length<=63 && /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/.test(label)) && /^[a-z]{2,63}$/.test(labels[labels.length-1]);
+}
+function cleanLines(text){return String(text).split(/\\r?\\n/).map(x=>x.trim()).filter(x=>x && !x.startsWith("#")).map(normalize);}
+function loadDomains(){
+ try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))return [...new Set(parsed.map(normalize).filter(isValidDomain))];}}catch(e){}
+ return [...DEFAULT_DOMAINS];
+}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(domains));}catch(e){notify("Браузер не разрешил сохранить настройки.");}}
+function notify(text){$("message").textContent=text;}
+function render(){
+ const query=$("search").value.trim().toLowerCase();
+ const visible=domains.filter(d=>d.includes(query));
+ $("total").textContent=domains.length;
+ $("valid").textContent=domains.filter(isValidDomain).length;
+ $("invalid").textContent=domains.filter(d=>!isValidDomain(d)).length;
+ $("domains").replaceChildren();
+ if(!visible.length){const empty=document.createElement("p");empty.className="muted";empty.textContent="Совпадений нет."; $("domains").append(empty);}
+ for(const domain of visible){
+  const item=document.createElement("div");item.className="domain";
+  const name=document.createElement("span");name.textContent=domain;
+  const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Удалить "+domain);
+  remove.addEventListener("click",()=>{lastRemoved=domain;domains=domains.filter(d=>d!==domain);save();render();notify("Удалён "+domain+". Нажми Ctrl+Z, чтобы отменить.");});
+  item.append(name,remove);$("domains").append(item);
+ }
+ $("status").textContent="Режим: редактор списка · "+domains.length+" доменов · применение выполняется в Windows-приложении";
+}
+function addDomain(){
+ const domain=normalize($("new-domain").value);
+ if(!isValidDomain(domain)){notify("Некорректный домен. Введи имя без пути, порта и протокола.");return;}
+ if(domains.includes(domain)){notify("Этот домен уже есть в списке.");return;}
+ domains.push(domain);$("new-domain").value="";save();render();notify("Добавлен "+domain+".");
+}
+$("add").addEventListener("click",addDomain);
+$("new-domain").addEventListener("keydown",event=>{if(event.key==="Enter")addDomain();});
+$("search").addEventListener("input",render);
+$("sort").addEventListener("click",()=>{sortAscending=!sortAscending;domains.sort((a,b)=>a.localeCompare(b));if(!sortAscending)domains.reverse();$("sort").textContent=sortAscending?"Сортировать Я—А":"Сортировать А—Я";save();render();});
+$("restore").addEventListener("click",()=>{domains=[...DEFAULT_DOMAINS];save();render();notify("Исходный список восстановлен.");});
+$("clear").addEventListener("click",()=>{if(!confirm("Очистить весь список доменов?"))return;domains=[];save();render();notify("Список очищен.");});
+$("import").addEventListener("click",()=>$("file").click());
+$("file").addEventListener("change",async event=>{
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ try{const text=await file.text();const incoming=cleanLines(text);const bad=incoming.filter(d=>!isValidDomain(d));const merged=[...new Set([...domains,...incoming.filter(isValidDomain)])];domains=merged;save();render();notify("Импортировано: "+incoming.filter(isValidDomain).length+"; пропущено некорректных: "+bad.length+".");}
+ catch(error){notify("Не удалось прочитать файл: "+error.message);}finally{event.target.value="";}
+});
+$("export").addEventListener("click",()=>{
+ const blob=new Blob([domains.join("\\n")+(domains.length?"\\n":"")],{type:"text/plain;charset=utf-8"});
+ const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="domains.txt";document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);notify("Файл domains.txt подготовлен.");
+});
+$("copy").addEventListener("click",async()=>{
+ try{await navigator.clipboard.writeText(domains.join("\\n"));notify("Список скопирован.");}
+ catch(error){notify("Копирование недоступно в этом контексте. Используй скачивание TXT.");}
+});
+document.addEventListener("keydown",event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="z"&&lastRemoved){if(!domains.includes(lastRemoved))domains.push(lastRemoved);notify("Восстановлен "+lastRemoved+".");lastRemoved=null;save();render();}});
+render();
+</script>
+</body></html>
