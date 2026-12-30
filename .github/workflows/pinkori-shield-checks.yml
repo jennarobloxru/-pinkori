@@ -11,6 +11,9 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check HTML and JavaScript syntax
+        shell: pwsh
+        run: node tests/check-html.mjs
       - name: Install Pester
         shell: powershell
         run: Install-Module Pester -MinimumVersion 5.0.0 -Force -Scope CurrentUser
