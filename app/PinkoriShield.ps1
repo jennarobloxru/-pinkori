@@ -50,7 +50,7 @@ function Get-ManagedBlock {
     if ($starts.Count -eq 0 -and $ends.Count -eq 0) {
         return [pscustomobject]@{ Lines=$lines; Start=-1; End=-1; Exists=$false }
     }
-    if ($starts.Count -ne 1 -or $ends.Count -ne 1 -or $ends[0] -le $starts[0]) {
+    if ($starts.Count -ne 1 -or $ends.Count -ne 1 -or $ends[0] -le ($starts[0] + 1)) {
         throw "Границы блока Pinkori Shield повреждены или дублируются. Файл hosts не изменён."
     }
     return [pscustomobject]@{ Lines=$lines; Start=$starts[0]; End=$ends[0]; Exists=$true }
